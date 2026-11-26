@@ -1,8 +1,5 @@
 name: Workflow 00 - Search and source archive
 on:
-  push:
-    branches: [migration/w00-w03]
-    paths: ['.github/workflows/workflow_00_production.yml']
   workflow_call:
     inputs:
       strategy_path:
@@ -80,7 +77,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   search:
-    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     outputs:
@@ -288,28 +284,3 @@ jobs:
             outputs/workflow00_archive/zenodo_receipt.json
           retention-days: 30
           if-no-files-found: warn
-
-  recover_archived_query_sources:
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Collect archival query source files (read only)
-        run: |
-          set -euo pipefail
-          mkdir -p outputs/search_report_inputs
-          git show 6865085b49a95b70cc7c4dd9f829e82a032d995f:user_input/scopus_search_2015_onwards.txt > outputs/search_report_inputs/scopus_original.txt
-          git show d22df3abf7231d305a0dcae29f1af264cf43e774:user_input/proquest_dissertations_theses_2015_onwards.txt > outputs/search_report_inputs/proquest_original.txt
-          git show b9d3ac5ea7e6b446d08f4001790347a3edb02cca:scripts/updater/agricola_europepmc_count.R > outputs/search_report_inputs/agricola_count.R
-          git show b9d3ac5ea7e6b446d08f4001790347a3edb02cca:scripts/updater/agricola_europepmc_retrieve.R > outputs/search_report_inputs/agricola_retrieve.R
-          git show 914b9157e2576ab4ecf80354bb1aa50b5b1277f9:scripts/updater/lens_openalex_count.R > outputs/search_report_inputs/lens_openalex_count.R
-          git show d22df3abf7231d305a0dcae29f1af264cf43e774:user_input/workflow00_ris_cab_ilri_2026.json > outputs/search_report_inputs/cab_registry.json
-          git show d22df3abf7231d305a0dcae29f1af264cf43e774:user_input/workflow00_ris_lilacs_ilri_2026.json > outputs/search_report_inputs/lilacs_registry.json
-          git show d22df3abf7231d305a0dcae29f1af264cf43e774:user_input/workflow00_ris_proquest_ilri_2026.json > outputs/search_report_inputs/proquest_registry.json
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ilri-w00-archived-query-sources-${{ github.run_id }}
-          path: outputs/search_report_inputs/
-          retention-days: 7
